@@ -1,0 +1,125 @@
+# Relyra AI — Redacted Project Tree
+# Private repo: github.com/SwanTech-Inc/Relyra_AI
+# [source] = file exists in private repo; content not shown
+
+Relyra_AI/
+├── .claude/
+│   ├── settings.json                               (see config/settings.json in this repo)
+│   ├── context/
+│   │   └── project.md                              [source]
+│   ├── skills/
+│   │   ├── rtl-ingest.md                           (see examples/skills/)
+│   │   ├── gen-assertions.md                       (see examples/skills/)
+│   │   ├── ppa-predict.md                          (see examples/skills/)
+│   │   ├── run-synthesis.md                        [source]
+│   │   └── rtl-query.md                            [source]
+│   ├── hooks/
+│   │   ├── pre_skill.py                            (see examples/hooks/)
+│   │   └── post_skill.py                           (see examples/hooks/)
+│   └── cache/                                      (runtime, gitignored)
+│
+├── rtlrag/
+│   ├── pyproject.toml                              [source]
+│   ├── Dockerfile                                  [source]  GPU backend image
+│   ├── docker-compose.yml                          [source]
+│   └── src/rtlrag/
+│       ├── __init__.py                             [source]
+│       ├── cli.py                                  [source]  Click CLI: parse|assert|ask|ingest|query|health
+│       ├── types.py                                [source]  Core dataclasses: Port, Signal, Module, etc.
+│       │
+│       ├── parser/
+│       │   ├── treesitter_verilog.py               [source]  Tree-sitter parser → ParsedFile + SemanticIR
+│       │   └── grammars/
+│       │       └── verilog.so                      [source]  Compiled Tree-sitter grammar
+│       │
+│       ├── semantic_engine/
+│       │   ├── semantic_miner.py                   [source]  8-miner pipeline → SemanticIR
+│       │   ├── semantic_ir.py                      [source]  SemanticIR dataclass
+│       │   ├── ir_adapter.py                       [source]  SemanticIR → LLM prompt format
+│       │   └── miners/
+│       │       ├── structural_miner.py             [source]  Hierarchy, instances, connectivity
+│       │       ├── procedural_miner.py             [source]  Clock domains, R/W sets
+│       │       ├── control_miner.py                [source]  FSMs, protocols, control flow
+│       │       ├── event_miner.py                  [source]  Handshakes, state transitions
+│       │       ├── power_intent_miner.py           [source]  Power gating candidates
+│       │       ├── safety_miner.py                 [source]  CDC paths, safety boundaries
+│       │       ├── classification_miner.py         [source]  Datapath/control/mixed classification
+│       │       └── summary_miner.py                [source]  Corner cases, functional summary
+│       │
+│       ├── rag/
+│       │   ├── chunkers/
+│       │   │   ├── code_chunker.py                 [source]  Module/Always/Function-level chunking
+│       │   │   └── doc_chunker.py                  [source]  PDF/DOCX document chunking
+│       │   ├── ingester/
+│       │   │   ├── knowledge_ingester.py           [source]  Chunking + embedding pipeline
+│       │   │   └── rag_indexer.py                  [source]  RAGIndexer: orchestrates ingest → storage
+│       │   ├── storage/
+│       │   │   ├── qdrant_store.py                 [source]  QdrantVectorStore (3 collections)
+│       │   │   └── graph_store.py                  [source]  NetworkX knowledge graph
+│       │   └── retrieval/
+│       │       ├── vector_retriever.py             [source]  Semantic vector search
+│       │       ├── graph_retriever.py              [source]  Graph traversal retrieval
+│       │       ├── hybrid_fusion.py                [source]  Reciprocal Rank Fusion (RRF)
+│       │       └── reranker.py                     [source]  Cross-encoder reranker
+│       │
+│       ├── nlp/
+│       │   └── nlp_processor.py                    [source]  sentence-transformers + spaCy
+│       │
+│       ├── llm/
+│       │   ├── base.py                             [source]  LLMClient abstract base class
+│       │   ├── code_llama.py                       [source]  CodeLlama (HuggingFace, 4-bit)
+│       │   └── assertion_generator.py              [source]  AssertionGenerator → assertions.sv
+│       │
+│       ├── query_engine/
+│       │   ├── query_engine.py                     [source]  Main orchestrator
+│       │   ├── query_intent.py                     [source]  6 intent types + NLP classification
+│       │   ├── input_processor.py                  [source]  File parsing + inline code
+│       │   ├── query_prompt_builder.py             [source]  Intent-specific prompt assembly
+│       │   └── context_manager.py                  [source]  Conversation history + caching
+│       │
+│       ├── document_extraction/
+│       │   ├── unified_extractor.py                [source]  unstructured.io + PaddleOCR + Vision-LLM
+│       │   └── spec_context.py                     [source]  SpecContext dataclass
+│       │
+│       └── api/
+│           └── server.py                           [source]  FastAPI: /chat (SSE), /ppa, /health
+│
+├── ppa_predictor/
+│   ├── models/
+│   │   ├── encoders/
+│   │   │   ├── graph_encoder.py                    [source]  GCN/GAT/GraphSAGE (PyTorch Geometric)
+│   │   │   ├── tabular_encoder.py                  [source]  MLP encoder
+│   │   │   └── image_encoder.py                    [source]  CNN (placeholder)
+│   │   ├── fusion.py                               [source]  Multimodal fusion layer
+│   │   ├── heads.py                                [source]  Power/Perf/Area prediction heads
+│   │   └── ppa_model.py                            [source]  End-to-end model
+│   ├── preprocess/
+│   │   ├── rtl_to_graph.py                         [source]  RTL → PyTorch Geometric graph
+│   │   ├── lib_to_features.py                      [source]  Liberty → tabular features
+│   │   └── tabular_builder.py                      [source]  Design parameter feature vector
+│   ├── data_gen/
+│   │   ├── rtl_to_gdsii_flow.py                    [source]  OpenROAD + SkyWater 130nm pipeline
+│   │   └── batch_ppa_generator.py                  [source]  Ground truth batch generation
+│   └── infer/
+│       ├── predictor.py                            [source]  End-to-end inference
+│       └── cli.py                                  [source]  CLI: predict single design
+│
+├── mcp-servers/
+│   └── eda-tools/
+│       ├── server.py                               (see examples/mcp-servers/)
+│       └── tools/
+│           ├── yosys_tool.py                       [source]
+│           ├── openroad_tool.py                    [source]
+│           └── iverilog_tool.py                    [source]
+│
+├── vscode/
+│   └── rtlrag-chat/                                [source]  VS Code extension (TypeScript + React)
+│       ├── src/
+│       │   ├── extension.ts                        [source]
+│       │   ├── chat/chatProvider.ts                [source]
+│       │   └── ppa/ppaPanel.ts                     [source]
+│       └── package.json                            [source]
+│
+└── .github/workflows/
+    ├── rtlrag-backend-image.yml                    [source]  Build + push GHCR Docker image
+    └── relyra-desktop-release.yml                  [source]  Build Win/macOS → Firebase Storage

@@ -1,0 +1,7 @@
+.claude/cache/
+.claude/token_ledger.jsonl
+__pycache__/
+*.pyc
+.env
+outputs/
+/tmp/

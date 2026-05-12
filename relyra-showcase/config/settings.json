@@ -1,0 +1,57 @@
+{
+  "model": "claude-sonnet-4-20250514",
+  "fallback_model": "claude-haiku-4-5-20251001",
+
+  "skills_dir": ".claude/skills",
+
+  "mcp_servers": {
+    "eda-tools": {
+      "type": "local",
+      "command": "python",
+      "args": ["mcp-servers/eda-tools/server.py"],
+      "description": "EDA tools: Yosys synthesis, OpenROAD PnR, iverilog simulation",
+      "tools": ["yosys_parse", "yosys_synthesize", "openroad_pnr", "iverilog_simulate"]
+    }
+  },
+
+  "hooks": {
+    "pre_skill": ".claude/hooks/pre_skill.py",
+    "post_skill": ".claude/hooks/post_skill.py"
+  },
+
+  "cost_governance": {
+    "max_tokens_per_session": 200000,
+    "warn_at_tokens": 150000,
+    "enable_prompt_caching": true,
+    "cache_ttl_seconds": 3600,
+    "model_routing": {
+      "simple_queries": "claude-haiku-4-5-20251001",
+      "rag_queries": "claude-sonnet-4-20250514",
+      "assertion_generation": "claude-sonnet-4-20250514"
+    }
+  },
+
+  "permissions": {
+    "allow_filesystem_read": ["./rtlrag", "./ppa_predictor", "./examples"],
+    "allow_filesystem_write": ["./outputs", "./cache"],
+    "allow_network": ["localhost:8000", "localhost:6333"],
+    "allow_shell_commands": ["rtlrag", "python", "yosys", "iverilog"]
+  },
+
+  "context": {
+    "system_context_file": ".claude/context/project.md",
+    "auto_include_patterns": ["*.v", "*.sv", "*.vhd"]
+  },
+
+  "sub_agents": {
+    "rtl_assert_pipeline": {
+      "description": "Full assertion generation pipeline: ingest → RAG → generate → verify",
+      "steps": ["rtl-ingest", "gen-assertions"],
+      "post_verify": true
+    },
+    "ppa_analysis_pipeline": {
+      "description": "Full PPA analysis: parse RTL → extract features → predict PPA",
+      "steps": ["rtl-ingest", "ppa-predict"]
+    }
+  }
+}
